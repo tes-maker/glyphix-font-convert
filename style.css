@@ -1,0 +1,144 @@
+/* Blue #003399 and yellow #FFCC00 on neutral surfaces.
+   Blue belongs to the preview screen, yellow to the next action (add a font, then download). */
+@font-face { font-family: "DINish"; src: url("fonts/dinish/DINish-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DINish"; src: url("fonts/dinish/DINish-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DINish Expanded"; src: url("fonts/dinish/DINishExpanded-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  /* light-dark() follows color-scheme: the system by default, or the header button */
+  color-scheme: light dark;
+  --blue: #003399;
+  --yellow: #ffcc00;
+  --yellow-hover: #ffdb4d;
+  --on-yellow: #001a4d;
+  --bg: light-dark(#f4f6fb, #080c18);
+  --surface: light-dark(#ffffff, #111830);
+  --field: light-dark(#f4f6fb, #080c18);
+  --hover: light-dark(#e3eafa, #1d2950);
+  --line: light-dark(#d3daea, #28345a);
+  --control: light-dark(#8593b3, #56669a);
+  --text: light-dark(#0a1738, #eef2ff); /* also the glyph pixel colour, read by app.js */
+  --muted: light-dark(#4d5b7c, #a3b0d3);
+  --link: light-dark(#003399, #9db8ff);
+  --focus: light-dark(#003399, #ffcc00);
+  --error: light-dark(#a3201b, #ffb0a6);
+  --max: 1240px;
+  --gutter: max(20px, calc((100vw - var(--max)) / 2));
+  --font: "DINish", "Bahnschrift", "DIN Alternate", system-ui, sans-serif;
+  --display: "DINish Expanded", "DINish", "Bahnschrift", system-ui, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scrollbar-color: var(--control) transparent; }
+.settings, .screen, .glyphs, pre, textarea { scrollbar-width: thin; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--font); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+code, pre, #name, #custom { font-family: var(--mono); }
+:focus-visible, .drop:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* header */
+.bar { display: flex; align-items: center; gap: 24px; padding: 14px var(--gutter); }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 600; }
+.brand svg { flex: none; width: 34px; height: 34px; }
+.bar > * { white-space: nowrap; }
+.bar a:not(.brand) { color: var(--muted); }
+.bar a:hover { color: var(--link); }
+.bar button { padding: 7px 14px; font-size: .92rem; }
+.intro { padding: 22px var(--gutter) 26px; }
+h1 { margin: 0; font: 700 2.5rem/1.1 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.intro p { margin: 8px 0 0; color: var(--muted); font-size: 1.06rem; }
+h2 { margin: 38px 0 12px; font: 700 1.2rem/1.2 var(--display); letter-spacing: -.01em; }
+
+main { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 24px; align-items: start; padding: 0 var(--gutter) 72px; }
+
+/* settings */
+.settings { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.drop { display: block; padding: 20px 18px; background: var(--yellow); color: var(--on-yellow); border-radius: 12px; cursor: pointer; }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop strong { display: block; font-size: 1.2rem; font-weight: 600; }
+.drop span { display: block; font-size: .92rem; line-height: 1.4; }
+.drop:hover, .dragging .drop { background: var(--yellow-hover); }
+/* once a font is loaded, adding another one is secondary */
+.has-fonts .drop { padding: 11px 14px; background: none; color: var(--text); outline: 1px dashed var(--control); outline-offset: -1px; }
+.has-fonts .drop strong { font-size: 1rem; color: var(--link); }
+.has-fonts .drop span { color: var(--muted); font-size: .86rem; }
+.has-fonts .drop:hover, .has-fonts.dragging .drop { background: var(--hover); }
+.has-fonts .drop:focus-within { outline: 3px solid var(--focus); }
+
+.fonts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.fonts li { display: flex; border-radius: 10px; }
+.fonts li:hover, .fonts li:has([aria-pressed=true]) { background: var(--hover); }
+.fonts button { min-width: 42px; padding: 9px 12px; background: none; border: 0; color: var(--muted); }
+.fonts button:hover { color: var(--link); }
+.fonts .pick { flex: 1; min-width: 0; text-align: left; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fonts .pick[aria-pressed=true] { color: var(--link); font-weight: 600; }
+
+form { display: grid; gap: 17px; margin-top: 20px; }
+label { font-size: .95rem; }
+label > input:not([type=checkbox], [type=file]), label > select, label > textarea { display: block; width: 100%; margin-top: 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row > input { width: 90px !important; margin: 0 !important; }
+.check { display: flex; gap: 10px; align-items: start; line-height: 1.35; cursor: pointer; }
+.ends { display: flex; justify-content: space-between; color: var(--muted); font-size: .86rem; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input[type=number], input[type=text], select, textarea { padding: 8px 12px; background-color: var(--field); border: 1px solid var(--control); border-radius: 10px; }
+input[type=number], input[type=text], select { height: 42px; }
+input[type=number] { appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+::placeholder { color: var(--muted); opacity: 1; }
+textarea { resize: vertical; }
+select { appearance: none; padding-right: 32px; cursor: pointer; background-repeat: no-repeat; background-position: right 13px center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237487b6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; background: var(--field); border: 1px solid var(--control); border-radius: 6px; cursor: pointer; }
+input[type=checkbox]:checked { background: var(--link); border-color: var(--link); }
+input[type=checkbox]:checked::before { content: ""; display: block; height: 100%; background: var(--surface); clip-path: polygon(16% 52%, 27% 41%, 42% 56%, 73% 22%, 85% 33%, 43% 78%); }
+input[type=range] { appearance: none; margin-inline: 0; height: 24px; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7px; background: var(--link); border: 0; border-radius: 50%; }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; background: var(--link); border: 0; border-radius: 50%; }
+
+button { padding: 12px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 600; cursor: pointer; transition: background-color .15s; }
+button:hover { background: var(--hover); }
+button.primary { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); overflow-wrap: anywhere; }
+button.primary:hover { background: var(--yellow-hover); }
+button:disabled, button:disabled:hover { background: var(--line); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+
+/* result */
+.screen { display: grid; align-items: center; min-height: 260px; overflow: auto; padding: 32px; background: var(--blue); color: #fff; border-radius: 18px; }
+#empty { display: grid; justify-items: center; gap: 18px; text-align: center; }
+#empty svg { width: 154px; fill: #fff; shape-rendering: crispEdges; }
+#empty p { margin: 0; }
+canvas { display: block; image-rendering: pixelated; }
+.preview-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.preview-controls .grow { flex: 1 1 220px; }
+.preview-controls input, .preview-controls select { background-color: var(--surface); }
+.preview-controls input[type=number], .preview-controls select { width: 90px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+#stats { margin: 0; color: var(--muted); }
+.error { color: var(--error); margin: 14px 0 0; }
+.note { color: var(--muted); margin: 14px 0 0; overflow-wrap: anywhere; }
+
+/* --cell is set in app.js from the widest glyph, so every cell is identical */
+.glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell, 54px), 1fr)); gap: 6px; max-height: 440px; overflow: auto; }
+.glyphs figure { margin: 0; padding: 10px 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; justify-items: center; gap: 8px; }
+.glyphs canvas { background: var(--hover); }
+.glyphs figcaption { font-size: .78rem; line-height: 1; color: var(--muted); white-space: nowrap; }
+pre { margin: 0; padding: 18px; overflow: auto; max-height: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: .82rem; line-height: 1.55; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .settings { position: static; max-height: none; }
+  .bar { gap: 16px; }
+  .intro { padding-top: 12px; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 2rem; }
+  .bar { gap: 14px; }
+  .bar a[href*="crates.io"] { display: none; } /* GitHub links to the same project */
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

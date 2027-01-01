@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyphix font converter</title>
+<meta name="theme-color" content="#003399">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Before first paint, so a saved theme does not flash.
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="https://tes-maker.eu"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#003399"/><path fill="#fff" d="M9.19 52H14.92V36.38H17.84C22.05 36.38 24.58 34.81 26.15 32.22C27.5 30.03 27.78 27.67 27.78 24.19C27.78 19.42 27.17 16.89 25.2 14.81C23.23 12.73 20.93 12 17.78 12H9.19ZM14.92 17.39H17.9C22.39 17.39 22.39 20.48 22.39 24.25C22.39 28.24 22.33 30.99 17.67 30.99H14.92Z"/><path fill="#fff" d="M35.82 52H41.55V17.39H48.18V12H29.19V17.39H35.82Z"/><rect x="50.51" y="45" width="7" height="7" fill="#ffcc00"/></svg>tes-maker.eu</a>
+  <a href="https://crates.io/crates/embedded-graphics-glyphix">Crate</a>
+  <a href="https://github.com/tes-maker/embedded-graphics-glyphix">GitHub</a>
+  <button type="button" id="theme"></button>
+</header>
+
+<div class="intro">
+  <h1>Glyphix font converter</h1>
+  <p>Turn a font into a .rs file for embedded-graphics-glyphix. Your files stay on your machine.</p>
+</div>
+
+<main>
+  <section class="settings" aria-label="Settings">
+    <label class="drop" id="drop">
+      <input type="file" id="files" multiple accept=".ttf,.otf,.woff,.woff2">
+      <strong>Choose fonts</strong>
+      <span>or drop them here: TTF, OTF, WOFF or WOFF2</span>
+    </label>
+    <p id="load-error" class="error" role="alert" hidden></p>
+    <ul id="fonts" class="fonts"></ul>
+
+    <form id="form" hidden>
+      <label class="row">Font size (px)
+        <input type="number" id="size" min="4" max="250" value="24">
+      </label>
+      <label class="row" id="weight-row" hidden>Weight
+        <input type="number" id="weight" step="10">
+      </label>
+      <label>Characters
+        <select id="charset">
+          <option value="ascii">ASCII (32 to 126)</option>
+          <option value="latin1">ASCII and Latin-1 accents (32 to 255)</option>
+          <option value="digits">Digits and + - , . : / % space</option>
+          <option value="custom">Custom list</option>
+        </select>
+      </label>
+      <label id="custom-row" hidden>Characters to include
+        <textarea id="custom" rows="3" spellcheck="false">0123456789 °C</textarea>
+      </label>
+      <label>Stroke thickness
+        <input type="range" id="ink" min="20" max="235" value="128">
+        <span class="ends"><span>Thinner</span><span>Thicker</span></span>
+      </label>
+      <label class="check"><input type="checkbox" id="crop" checked> Trim empty rows at top and bottom</label>
+      <label class="check"><input type="checkbox" id="mono"> Force fixed width</label>
+      <label class="row">Space width (px)
+        <input type="number" id="space" min="1" max="255" placeholder="auto">
+      </label>
+      <label>Rust constant name
+        <input type="text" id="name" spellcheck="false" autocomplete="off">
+      </label>
+    </form>
+  </section>
+
+  <section class="output" aria-label="Result">
+    <div class="screen" id="screen">
+      <div id="empty">
+        <svg viewBox="0 0 11 7" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1z"/></svg>
+        <p>Add a font to see how it renders, pixel by pixel.</p>
+      </div>
+      <canvas id="preview" role="img" aria-label="Text preview" hidden></canvas>
+    </div>
+
+    <div id="result" hidden>
+      <div class="preview-controls">
+        <label class="grow">Preview text
+          <input type="text" id="text" value="Hello glyphix 0123" spellcheck="false">
+        </label>
+        <label>Tracking
+          <input type="number" id="tracking" value="0" min="-20" max="50">
+        </label>
+        <label>Zoom
+          <select id="zoom"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option><option>8</option></select>
+        </label>
+      </div>
+
+      <p id="limits" class="error" role="alert" hidden></p>
+      <p id="missing" class="note" hidden></p>
+
+      <div class="actions">
+        <button id="download" class="primary"></button>
+        <button id="copy">Copy code</button>
+        <button id="download-all" hidden>Download all</button>
+        <p id="stats" aria-live="polite"></p>
+      </div>
+
+      <h2>Characters</h2>
+      <div id="glyphs" class="glyphs"></div>
+
+      <h2>Usage</h2>
+      <pre id="usage" tabindex="0"></pre>
+
+      <h2>Start of the generated file</h2>
+      <pre id="code" tabindex="0"></pre>
+    </div>
+  </section>
+</main>
+<script src="converter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

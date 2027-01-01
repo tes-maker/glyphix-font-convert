@@ -1,0 +1,7 @@
+# Secrets and local settings
+.env
+.env.*
+
+# Personal deployment (server address and nginx config)
+/deploy.sh
+/server/
